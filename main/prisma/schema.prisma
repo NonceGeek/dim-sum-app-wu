@@ -1,0 +1,888 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// 第三方账号信息表
+/// 存储用户通过第三方平台（如微信）登录的账号信息
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  openId            String?
+  unionId           String?
+  openIdWxService   String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([openId])
+}
+
+/// 用户信息表
+/// 存储用户的基本信息
+model User {
+  id                              String                             @id @default(cuid())
+  name                            String?
+  email                           String?                            @unique
+  emailVerified                   DateTime?
+  image                           String?
+  phoneNumber                     String?
+  wechatAvatar                    String?
+  role                            Role                               @default(LEARNER)
+  bio                             String?
+  isSystemAdmin                   Boolean                            @default(false)
+  ethAddress                      String?                            @unique
+  createdAt                       DateTime                           @default(now()) @db.Timestamptz(6)
+  updatedAt                       DateTime                           @default(now()) @updatedAt @db.Timestamptz(6)
+  deletionRequestedAt             DateTime?                          @db.Timestamptz(6)
+  status                          UserStatus                         @default(ACTIVE)
+  accounts                        Account[]
+  sessions                        Session[]
+  walletNonces                    WalletNonce[]
+  api_key                         api_key[]
+  cantonese_corpus_update_history cantonese_corpus_update_history[]
+  corpusCollectionActivities      corpus_collection_activities[]
+  corpusCollectionComments        corpus_collection_comments[]
+  corpusCollectionLikes           corpus_collection_likes[]
+  corpusCollectionMessages        corpus_collection_messages[]
+  corpusCollectionReviewBatches   corpus_collection_review_batches[]
+  corpusCollectionReviewedItems   corpus_collection_submissions[]    @relation("CorpusCollectionReviewer")
+  corpusCollectionSubmissions     corpus_collection_submissions[]
+  gameAnswerRecords               game_answer_records[]
+  gamePlayerProgress              game_player_progress?
+  auditLogsAsOperator             permission_audit_logs[]            @relation("AuditOperator")
+  auditLogsAsTarget               permission_audit_logs[]            @relation("AuditTarget")
+  corpusInteractions              user_corpus_interactions[]
+  corpusPermissions               user_corpus_permissions[]
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model api_key {
+  id           BigInt    @id @default(autoincrement())
+  user_id      String
+  key          Bytes
+  created_at   DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime? @default(now()) @db.Timestamp(6)
+  status       APIStatus @default(PENDING)
+  called_times BigInt    @default(0)
+  type         APILevel  @default(NORMAL)
+  User         User      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model cantonese_categories {
+  id                   BigInt                    @default(autoincrement())
+  name                 String                    @unique
+  nickname             String?
+  description          String?
+  likes                BigInt?                   @default(0)
+  created_at           DateTime                  @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime?                 @default(now()) @db.Timestamp(6)
+  cover                String?
+  link                 String?
+  tags                 Json?
+  pinned               Boolean                   @default(false)
+  editable_level       BigInt                    @default(0)
+  if_in_all_data       Boolean                   @default(false)
+  related              Json                      @default("{\"apps\": [], \"links\": []}")
+  size                 Float?                    @db.Real
+  taggers              Json                      @default("[]")
+  sorting              BigInt                    @default(0)
+  status               CategoryStatus            @default(RAW)
+  is_public            Boolean                   @default(true)
+  recommend_words      Json                      @default("[]")
+  cantonese_corpus_all cantonese_corpus_all[]
+  userPermissions      user_corpus_permissions[]
+
+  @@id([id, name])
+}
+
+model cantonese_corpus_all {
+  id                   BigInt                     @unique @default(autoincrement())
+  data                 String
+  note                 Json?                      @default("{}")
+  category             String
+  created_at           DateTime                   @default(now()) @db.Timestamptz(6)
+  tags                 Json?                      @default("[]")
+  editable_level       Int                        @default(1) @db.SmallInt
+  liked_num            BigInt                     @default(0)
+  unique_id            String                     @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  bookmark_num         BigInt                     @default(0)
+  view_num             BigInt                     @default(0)
+  updated_at           DateTime                   @default(now()) @db.Timestamptz(6)
+  lifecycle_stage      String                     @default("draft")
+  structured_note      Json?
+  cantonese_categories cantonese_categories       @relation(fields: [category], references: [name], onDelete: NoAction, onUpdate: NoAction)
+  corpus_zyzdv2        corpus_zyzdv2[]
+  userInteractions     user_corpus_interactions[]
+
+  @@id([id, data])
+  @@index([data], map: "cantonese_corpus_all_data_pgroonga_idx")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model cantonese_corpus_apps {
+  id               BigInt    @id @default(autoincrement())
+  name             String?
+  description      String?
+  authors          Json      @default("[]")
+  url              String?
+  homepage_url     String?
+  github_url       String?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime? @default(now()) @db.Timestamp(6)
+  likes            BigInt    @default(0)
+  icon_img         String?
+  type             String    @default("STUDY")
+  wechat_micro_app String?
+  pinned           Boolean?  @default(false)
+  localed          Boolean?  @default(false)
+  example_img      String?
+  sorting          BigInt    @default(0)
+  version          String    @default("1.0")
+}
+
+model cantonese_corpus_dict_yin {
+  id             BigInt    @id(map: "cantonese_corpus_dict_sound_pkey") @default(autoincrement())
+  key            String?
+  key_others     Json?
+  pinyin         Json?
+  word           Json?
+  chinese_pinyin Json?
+  meaning        Json?
+  phrases        Json?
+  sentences      Json?
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at     DateTime? @default(now()) @db.Timestamp(6)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cantonese_corpus_update_history {
+  id                   BigInt        @default(autoincrement())
+  unique_id            String        @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  note                 Json
+  status               Status        @default(PENDING)
+  updated_at           DateTime?     @default(now()) @db.Timestamp(6)
+  created_at           DateTime      @default(now()) @db.Timestamptz(6)
+  user_id              String
+  approver_user_id     String?
+  last_note            Json          @default("{}")
+  operation_type       OperationType @default(UPDATE)
+  data                 String?
+  tags                 Json?         @default("[]")
+  category             String?
+  last_structured_note Json?
+  structured_note      Json?
+  last_data            String?
+  User                 User          @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@id([id, unique_id])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model cantonese_library {
+  id          BigInt    @id @default(autoincrement())
+  name        String?
+  nickname    String?
+  description String?
+  likes       BigInt?   @default(0)
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  cover       String?
+  link        String?
+}
+
+/// 用户对语料的互动表
+/// 记录用户对语料的点赞和收藏
+model user_corpus_interactions {
+  id               BigInt               @id @default(autoincrement())
+  user_id          String
+  corpus_unique_id String               @db.Uuid
+  category         String?
+  is_liked         Boolean              @default(false)
+  is_bookmarked    Boolean              @default(false)
+  created_at       DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime             @default(now()) @db.Timestamptz(6)
+  is_viewed        Boolean              @default(false)
+  corpus           cantonese_corpus_all @relation(fields: [corpus_unique_id], references: [unique_id], onDelete: Cascade)
+  user             User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, corpus_unique_id])
+  @@index([corpus_unique_id])
+  @@index([user_id])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model corpus_zyzdv2 {
+  id                   BigInt                @id @default(autoincrement())
+  unique_id            String?               @db.Uuid
+  created_at           DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime?             @default(now()) @db.Timestamp(6)
+  cantonese_corpus_all cantonese_corpus_all? @relation(fields: [unique_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model corpus_yyjq {
+  id         BigInt    @id @default(autoincrement())
+  unique_id  String?   @db.Uuid
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at DateTime? @default(now()) @db.Timestamp(6)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model meme_pic_links {
+  id         BigInt   @id(map: "meme_links_pkey") @default(autoincrement())
+  arweave_id String?
+  uploader   String?
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// 钱包绑定 Nonce 表
+/// 用于存储钱包绑定时的临时验证 nonce
+model WalletNonce {
+  id        String   @id @default(cuid())
+  userId    String
+  nonce     String   @unique
+  message   String
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([nonce])
+  @@index([expiresAt])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model cantonese_corpus_main_data {
+  id          BigInt    @id @default(autoincrement())
+  system_name String?
+  data        Json?     @default("{}")
+  created_at  DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model micro_ai_saas {
+  id                    BigInt                 @id @default(autoincrement())
+  user                  String?
+  prompt                String?
+  task_type             String?                @default("llm")
+  solution              String?
+  solver                String?                @db.Uuid
+  fee                   BigInt?
+  fee_unit              String?                @default("ldg")
+  tx                    String?                @default("")
+  created_at            DateTime               @default(now()) @db.Timestamptz(6)
+  solved_at             DateTime?              @db.Timestamptz(6)
+  review                String?
+  unique_id             String?                @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  solver_type           Json?                  @default("[]")
+  optimized_prompt      String?
+  coupon                String?
+  signature             String?
+  stared                Boolean                @default(false)
+  spent_time            Float                  @default(0) @db.Real
+  micro_ai_saas_coupons micro_ai_saas_coupons? @relation(fields: [coupon], references: [addr], onDelete: NoAction, onUpdate: NoAction)
+  asset_units           asset_units?           @relation(fields: [fee_unit], references: [unit], onDelete: NoAction, onUpdate: NoAction)
+  micro_ai_saas_agents  micro_ai_saas_agents?  @relation(fields: [solver], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model micro_ai_saas_agents {
+  id                                                                       BigInt                  @id @default(autoincrement())
+  created_at                                                               DateTime                @default(now()) @db.Timestamptz(6)
+  addr                                                                     String                  @default("0x0")
+  owner_addr                                                               String                  @default("0x0")
+  type                                                                     String?
+  homepage                                                                 String?
+  source_url                                                               String?                 @default("https://github.com/NonceGeek/tai_shang_micro_ai_saas/tree/main/agents")
+  solved_times                                                             BigInt?                 @default(0)
+  unique_id                                                                String                  @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  description                                                              String?
+  task_request_api                                                         String?
+  crons                                                                    Json                    @default("[]")
+  addrs                                                                    Json                    @default("{}")
+  up_votes                                                                 BigInt                  @default(0)
+  down_votes                                                               BigInt                  @default(0)
+  name                                                                     String?
+  addr_type                                                                String                  @default("eth")
+  owner_addr_type                                                          String                  @default("eth")
+  logo_url                                                                 String?
+  actived                                                                  Boolean                 @default(false)
+  micro_ai_saas                                                            micro_ai_saas[]
+  micro_ai_saas_coupons_micro_ai_saas_coupons_issuerTomicro_ai_saas_agents micro_ai_saas_coupons[] @relation("micro_ai_saas_coupons_issuerTomicro_ai_saas_agents")
+  micro_ai_saas_coupons_micro_ai_saas_coupons_ownerTomicro_ai_saas_agents  micro_ai_saas_coupons[] @relation("micro_ai_saas_coupons_ownerTomicro_ai_saas_agents")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model micro_ai_saas_coupons {
+  id                                                                      BigInt                @id @default(autoincrement())
+  priv                                                                    String                @unique
+  addr                                                                    String                @unique
+  created_at                                                              DateTime              @default(now()) @db.Timestamptz(6)
+  if_used                                                                 Boolean               @default(false)
+  if_voted                                                                Boolean               @default(false)
+  owner                                                                   String?               @db.Uuid
+  if_reviewed                                                             Boolean               @default(false)
+  issuer                                                                  String?               @db.Uuid
+  fee                                                                     BigInt
+  fee_unit                                                                String                @default("RMB")
+  micro_ai_saas                                                           micro_ai_saas[]
+  asset_units                                                             asset_units           @relation(fields: [fee_unit], references: [unit], onDelete: NoAction, onUpdate: NoAction)
+  micro_ai_saas_agents_micro_ai_saas_coupons_issuerTomicro_ai_saas_agents micro_ai_saas_agents? @relation("micro_ai_saas_coupons_issuerTomicro_ai_saas_agents", fields: [issuer], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+  micro_ai_saas_agents_micro_ai_saas_coupons_ownerTomicro_ai_saas_agents  micro_ai_saas_agents? @relation("micro_ai_saas_coupons_ownerTomicro_ai_saas_agents", fields: [owner], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model asset_units {
+  id                    BigInt                  @default(autoincrement())
+  unit                  String                  @unique @default("")
+  decimals              Int?                    @default(0) @db.SmallInt
+  description           String?
+  created_at            DateTime                @default(now()) @db.Timestamptz(6)
+  micro_ai_saas         micro_ai_saas[]
+  micro_ai_saas_coupons micro_ai_saas_coupons[]
+
+  @@id([id, unit])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model vocabulary_difficulty_levels {
+  id               BigInt   @id @default(autoincrement())
+  difficulty_level Int?     @db.SmallInt
+  word             String
+  level_1          String?
+  level_2          String?
+  level_3          String?
+  level_4          String?
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([level_1], map: "vocabulary_difficulty_levels_level_1_pgroonga_idx")
+  @@index([level_2], map: "vocabulary_difficulty_levels_level_2_pgroonga_idx")
+  @@index([level_3], map: "vocabulary_difficulty_levels_level_3_pgroonga_idx")
+  @@index([level_4], map: "vocabulary_difficulty_levels_level_4_pgroonga_idx")
+}
+
+/// 用户-语料库权限绑定表
+model user_corpus_permissions {
+  id            BigInt               @id @default(autoincrement())
+  user_id       String
+  category_name String
+  permission    CorpusPermission     @default(READ)
+  created_at    DateTime             @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime             @default(now()) @updatedAt @db.Timestamptz(6)
+  created_by    String?
+  category      cantonese_categories @relation(fields: [category_name], references: [name], onDelete: Cascade)
+  user          User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, category_name])
+  @@index([user_id])
+  @@index([category_name])
+}
+
+/// 权限变更审计日志
+model permission_audit_logs {
+  id             BigInt           @id @default(autoincrement())
+  operator_id    String
+  target_user_id String
+  category_name  String?
+  action         PermissionAction
+  old_value      Json?
+  new_value      Json?
+  created_at     DateTime         @default(now()) @db.Timestamptz(6)
+  operator       User             @relation("AuditOperator", fields: [operator_id], references: [id])
+  target_user    User             @relation("AuditTarget", fields: [target_user_id], references: [id])
+
+  @@index([operator_id])
+  @@index([target_user_id])
+  @@index([created_at])
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model agent_lib_cert_master {
+  id         BigInt   @id @default(autoincrement())
+  owner      String
+  cert_id    String?  @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  cert_name  String
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model agent_lib_psy {
+  id              BigInt                 @id @default(autoincrement())
+  question        String?
+  answer          String?
+  created_at      DateTime               @default(now()) @db.Timestamptz(6)
+  embedding_input String?                @default(dbgenerated("((COALESCE(question, ''::text) || '\n'::text) || COALESCE(answer, ''::text))"))
+  embedding       Unsupported("vector")?
+  source_name     String                 @default("")
+
+  @@index([embedding_input], map: "agent_lib_psy_embedding_input_pgroonga_idx")
+  @@index([question], map: "agent_lib_psy_question_pgroonga_idx")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model dataset_licences {
+  id                      BigInt   @id @default(autoincrement())
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+  context                 String?
+  unique_id               String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cantonese_categories_id BigInt?
+  nft_id                  BigInt?
+  name                    String?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tmp_xzpq_with_jyutping {
+  id              BigInt @id
+  note            Json?
+  structured_note Json?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tmp_yycygsj {
+  id              BigInt  @id
+  data            String?
+  note            Json?
+  structured_note Json?
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tmp_yydh {
+  id              BigInt @id
+  note            Json?
+  structured_note Json?
+}
+
+/// 粤方块小游戏 - 语境填空离线题库
+model game_cloze_questions {
+  id                      BigInt   @id @default(autoincrement())
+  external_id             String   @unique
+  scene                   String
+  source_corpus_unique_id String
+  payload                 Json
+  status                  String   @default("active")
+  batch_tag               String?
+  created_at              DateTime @default(now()) @db.Timestamptz(6)
+}
+
+/// 粤方块小游戏 - 用户答题与 AI 评分记录
+model game_answer_records {
+  id                 BigInt   @id @default(autoincrement())
+  user_id            String
+  mode               String
+  question_id        String?
+  scene              String?
+  selected_answer    String?
+  selected_index     Int?
+  is_correct         Boolean?
+  time_spent_seconds Int?
+  audio_url          String?
+  image_url          String?
+  score              Int?
+  agent_result       Json?
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+  user               User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, mode, created_at])
+  @@index([question_id])
+  @@index([created_at])
+}
+
+/// 粤方块小游戏 - 用户进度汇总快照
+model game_player_progress {
+  user_id             String    @id
+  total_time_seconds  Int       @default(0)
+  completed_questions Int       @default(0)
+  correct_questions   Int       @default(0)
+  graded_questions    Int       @default(0)
+  accuracy            Float     @default(0)
+  level               String    @default("beginner")
+  current_streak_days Int       @default(0)
+  last_played_date    DateTime? @db.Date
+  context_completed   Int       @default(0)
+  sound_completed     Int       @default(0)
+  image_completed     Int       @default(0)
+  context_correct     Int       @default(0)
+  sound_correct       Int       @default(0)
+  image_correct       Int       @default(0)
+  created_at          DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime  @default(now()) @updatedAt @db.Timestamptz(6)
+  user                User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+/// 语料采集 - 活动
+model corpus_collection_activities {
+  id                 BigInt                             @id @default(autoincrement())
+  display_uuid       String                             @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title              String
+  slug               String?                            @unique
+  description        String?
+  rules              String?
+  reward_config      Json                               @default("{}")
+  media_requirements Json                               @default("{}")
+  banner_url         String?
+  status             String                             @default("draft")
+  starts_at          DateTime?                          @db.Timestamptz(6)
+  ends_at            DateTime?                          @db.Timestamptz(6)
+  created_by         String?
+  created_at         DateTime                           @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime                           @default(now()) @updatedAt @db.Timestamptz(6)
+  category           String?
+  submission_types   Json                               @default("[]")
+  tags               Json                               @default("[]")
+  creator            User?                              @relation(fields: [created_by], references: [id])
+  review_batches     corpus_collection_review_batches[]
+  submissions        corpus_collection_submissions[]
+
+  @@index([status, starts_at, ends_at])
+  @@index([category])
+  @@index([created_at])
+}
+
+/// 语料采集 - 分类标签
+model corpus_collection_categories {
+  id         BigInt   @id @default(autoincrement())
+  name       String
+  type       String   @default("tag")
+  status     String   @default("active")
+  sort_order Int      @default(0)
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @updatedAt @db.Timestamptz(6)
+
+  @@unique([name, type])
+  @@index([status, sort_order])
+}
+
+/// 语料采集 - 投稿
+model corpus_collection_submissions {
+  id               BigInt                                 @id @default(autoincrement())
+  user_id          String
+  activity_id      BigInt?
+  submission_type  String
+  title            String
+  intro            String
+  tags             Json                                   @default("[]")
+  review_status    String                                 @default("pending_review")
+  precheck_result  Json?
+  ai_review_result Json?
+  review_reason    String?
+  is_featured      Boolean                                @default(false)
+  show_on_home     Boolean                                @default(false)
+  visibility       String                                 @default("private")
+  like_count       Int                                    @default(0)
+  comment_count    Int                                    @default(0)
+  share_count      Int                                    @default(0)
+  reviewed_by      String?
+  reviewed_at      DateTime?                              @db.Timestamptz(6)
+  created_at       DateTime                               @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime                               @default(now()) @updatedAt @db.Timestamptz(6)
+  award_info       Json                                   @default("{}")
+  award_status     String                                 @default("none")
+  is_awarded       Boolean                                @default(false)
+  view_count       Int                                    @default(0)
+  is_locked        Boolean                                @default(false)
+  comments         corpus_collection_comments[]
+  likes            corpus_collection_likes[]
+  messages         corpus_collection_messages[]
+  review_items     corpus_collection_review_batch_items[]
+  media            corpus_collection_submission_media[]
+  activity         corpus_collection_activities?          @relation(fields: [activity_id], references: [id])
+  reviewer         User?                                  @relation("CorpusCollectionReviewer", fields: [reviewed_by], references: [id])
+  user             User                                   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, created_at])
+  @@index([activity_id, review_status])
+  @@index([review_status, created_at])
+  @@index([is_featured, show_on_home])
+  @@index([is_awarded, award_status])
+  @@index([is_locked])
+}
+
+/// 语料采集 - 投稿媒体
+model corpus_collection_submission_media {
+  id               BigInt                        @id @default(autoincrement())
+  submission_id    BigInt
+  media_type       String
+  url              String
+  duration_seconds Int?
+  sort_order       Int                           @default(0)
+  metadata         Json                          @default("{}")
+  created_at       DateTime                      @default(now()) @db.Timestamptz(6)
+  submission       corpus_collection_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+
+  @@index([submission_id, sort_order])
+}
+
+/// 语料采集 - 点赞
+model corpus_collection_likes {
+  id            BigInt                        @id @default(autoincrement())
+  submission_id BigInt
+  user_id       String
+  created_at    DateTime                      @default(now()) @db.Timestamptz(6)
+  submission    corpus_collection_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+  user          User                          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([submission_id, user_id])
+  @@index([user_id])
+}
+
+/// 语料采集 - 评论
+model corpus_collection_comments {
+  id            BigInt                        @id @default(autoincrement())
+  submission_id BigInt
+  user_id       String
+  content       String
+  status        String                        @default("pending_review")
+  created_at    DateTime                      @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime                      @default(now()) @updatedAt @db.Timestamptz(6)
+  submission    corpus_collection_submissions @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+  user          User                          @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([submission_id, status, created_at])
+  @@index([user_id])
+}
+
+/// 语料采集 - 用户消息
+model corpus_collection_messages {
+  id            BigInt                         @id @default(autoincrement())
+  user_id       String
+  submission_id BigInt?
+  title         String
+  content       String
+  type          String
+  is_read       Boolean                        @default(false)
+  created_at    DateTime                       @default(now()) @db.Timestamptz(6)
+  submission    corpus_collection_submissions? @relation(fields: [submission_id], references: [id])
+  user          User                           @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id, is_read, created_at])
+  @@index([submission_id])
+}
+
+/// 语料采集 - AI 审核批次
+model corpus_collection_review_batches {
+  id                BigInt                                 @id @default(autoincrement())
+  batch_external_id String                                 @unique
+  agent_batch_id    String?
+  activity_id       BigInt?
+  status            String                                 @default("queued")
+  context           Json                                   @default("{}")
+  submission_count  Int                                    @default(0)
+  progress          Json                                   @default("{}")
+  failure_reason    String?
+  created_by        String?
+  created_at        DateTime                               @default(now()) @db.Timestamptz(6)
+  updated_at        DateTime                               @default(now()) @updatedAt @db.Timestamptz(6)
+  started_at        DateTime?                              @db.Timestamptz(6)
+  finished_at       DateTime?                              @db.Timestamptz(6)
+  items             corpus_collection_review_batch_items[]
+  activity          corpus_collection_activities?          @relation(fields: [activity_id], references: [id])
+  creator           User?                                  @relation(fields: [created_by], references: [id])
+  events            corpus_collection_review_events[]
+
+  @@index([status, created_at])
+  @@index([agent_batch_id])
+}
+
+/// 语料采集 - AI 审核批次投稿项
+model corpus_collection_review_batch_items {
+  id                     BigInt                           @id @default(autoincrement())
+  batch_id               BigInt
+  submission_id          BigInt
+  submission_external_id String
+  ordinal                Int                              @default(0)
+  status                 String                           @default("queued")
+  result                 Json?
+  created_at             DateTime                         @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime                         @default(now()) @updatedAt @db.Timestamptz(6)
+  batch                  corpus_collection_review_batches @relation(fields: [batch_id], references: [id], onDelete: Cascade)
+  submission             corpus_collection_submissions    @relation(fields: [submission_id], references: [id], onDelete: Cascade)
+
+  @@unique([batch_id, submission_external_id])
+  @@unique([batch_id, submission_id])
+  @@index([submission_id])
+  @@index([status])
+}
+
+/// 语料采集 - AI 审核 webhook 事件
+model corpus_collection_review_events {
+  id            BigInt                            @id @default(autoincrement())
+  event_id      String                            @unique
+  batch_id      BigInt?
+  submission_id BigInt?
+  event         String
+  payload       Json
+  created_at    DateTime                          @default(now()) @db.Timestamptz(6)
+  batch         corpus_collection_review_batches? @relation(fields: [batch_id], references: [id])
+
+  @@index([batch_id, created_at])
+  @@index([submission_id])
+}
+
+model game_scenes {
+  game_type  String
+  code       String
+  name       String
+  sort_order Int      @default(0)
+  status     String   @default("active")
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([game_type, code])
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tmp_yydh_remap_in {
+  task_id   String?
+  unique_id String? @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  @@ignore
+}
+
+/// The underlying table does not contain a valid unique identifier and can therefore currently not be handled by Prisma Client.
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model tmp_yydh_split_check {
+  task_corpus_id String?
+  unique_id      String? @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+
+  @@ignore
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model agent_lib_dao {
+  id              BigInt                 @id @default(autoincrement())
+  source_text     String?
+  translated_text String?
+  mindset_tag     String?
+  created_at      DateTime               @default(now()) @db.Timestamptz(6)
+  embedding_input String?                @default(dbgenerated("((COALESCE(source_text, ''::text) || '\n'::text) || COALESCE(translated_text, ''::text))"))
+  search_input    String?                @default(dbgenerated("((((((COALESCE(source_text, ''::text) || '\n'::text) || COALESCE(translated_text, ''::text)) || '\n'::text) || COALESCE(mindset_tag, ''::text)) || '\n'::text) || COALESCE(source_name, ''::text))"))
+  embedding       Unsupported("vector")?
+  source_name     String                 @default("")
+
+  @@index([search_input], map: "agent_lib_dao_search_input_pgroonga_idx")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model app_lib_shadowing_game {
+  id                    BigInt    @id @default(autoincrement())
+  name                  String
+  description           String
+  item_index_collection Json      @default("[]")
+  creator_email         String
+  user_data             Json      @default("[]")
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime? @default(now()) @db.Timestamptz(6)
+  data_table            String    @default("cantonese_corpus_all")
+}
+
+enum Role {
+  LEARNER
+  TAGGER_PARTNER
+  TAGGER_OUTSOURCING
+  RESEARCHER
+}
+
+/// 用户账号状态
+enum UserStatus {
+  ACTIVE
+  PENDING_DELETE
+  DELETED
+}
+
+/// This enum is commented in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+enum APIStatus {
+  PENDING
+  APPROVED
+  BANNED
+}
+
+/// This enum is commented in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+enum Status {
+  PENDING
+  APPROVED
+  BANNED
+}
+
+/// 操作类型枚举
+enum OperationType {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+/// This enum is commented in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+enum APILevel {
+  ADMIN
+  NORMAL
+}
+
+/// This enum is commented in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+enum CategoryStatus {
+  RAW
+  INPROGRASS
+}
+
+/// 语料库访问权限级别
+enum CorpusPermission {
+  READ
+  WRITE
+  CREATE
+  FULL
+}
+
+/// 权限变更操作类型
+enum PermissionAction {
+  GRANT
+  REVOKE
+  MODIFY
+  ROLE_CHANGE
+}
