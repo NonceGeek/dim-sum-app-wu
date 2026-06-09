@@ -11,7 +11,7 @@ export async function GET(req: NextRequest) {
     const count = Math.min(isNaN(raw) || raw < 1 ? 6 : raw, 20);
 
     const rows = await prisma.$queryRaw<Array<{ data: string }>>(
-      Prisma.sql`SELECT data FROM cantonese_corpus_all ORDER BY RANDOM() LIMIT ${count}`
+      Prisma.sql`SELECT data FROM wu_corpus_all ORDER BY RANDOM() LIMIT ${count}`
     );
 
     return NextResponse.json({ terms: rows.map((r) => r.data) });

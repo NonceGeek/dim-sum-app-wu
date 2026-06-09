@@ -192,14 +192,14 @@ Performs text search with support for both traditional and simplified Chinese ch
 
 **Option 1: Using double quotes with URL encoding:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/text_search?keyword=%E7%82%BA&table_name=cantonese_corpus_all&limit=10"
+curl -X GET "https://backend.aidimsum.com/v2/text_search?keyword=%E7%82%BA&table_name=wu_corpus_all&limit=10"
 ```
 
 **Option 2: Using --data-urlencode with -G flag (best for complex queries):**
 ```bash
 curl -G "https://backend.aidimsum.com/v2/text_search" \
   --data-urlencode "keyword=為" \
-  --data-urlencode "table_name=cantonese_corpus_all" \
+  --data-urlencode "table_name=wu_corpus_all" \
   --data-urlencode "limit=10"
 ```
 

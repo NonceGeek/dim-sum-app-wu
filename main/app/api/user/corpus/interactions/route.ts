@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
       }
 
       // 验证语料是否存在
-      const corpusExists = await prisma.cantonese_corpus_all.findUnique({
+      const corpusExists = await prisma.wu_corpus_all.findUnique({
         where: { unique_id: corpus_unique_id },
         select: { unique_id: true, category: true }
       });
@@ -116,7 +116,7 @@ export async function POST(req: NextRequest) {
 
         // 更新语料计数器
         if (Object.keys(corpusUpdateData).length > 0) {
-          await tx.cantonese_corpus_all.update({
+          await tx.wu_corpus_all.update({
             where: { unique_id: corpus_unique_id },
             data: corpusUpdateData
           });

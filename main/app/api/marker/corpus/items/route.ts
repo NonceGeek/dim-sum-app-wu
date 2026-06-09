@@ -31,12 +31,12 @@ export async function GET(req: NextRequest) {
       };
 
       // Get total count for pagination info
-      const totalCount = await prisma.cantonese_corpus_all.count({
+      const totalCount = await prisma.wu_corpus_all.count({
         where: whereClause
       });
 
       // Get the corpus items with pagination
-      const items = await prisma.cantonese_corpus_all.findMany({
+      const items = await prisma.wu_corpus_all.findMany({
         where: whereClause,
         select: {
           id: true,

@@ -8,7 +8,7 @@ Replace the hardcoded `HOT_TERMS` array on the homepage with dynamically fetched
 
 ## Requirements
 
-- Hot terms are randomly sampled from `cantonese_corpus_all` on every page load (after cache expires)
+- Hot terms are randomly sampled from `wu_corpus_all` on every page load (after cache expires)
 - Terms are cached client-side for 1 day; the user can force-refresh via "试试手气"
 - "试试手气" refreshes the hot term pills with a new random set (does not navigate)
 
@@ -22,14 +22,14 @@ Replace the hardcoded `HOT_TERMS` array on the homepage with dynamically fetched
 - Query param: `count` (default 6, max 20)
 - Response: `{ terms: string[] }`
 - Auth: public (`publicApi` wrapper)
-- Implementation: Prisma `$queryRaw` with `ORDER BY RANDOM() LIMIT $count` on `cantonese_corpus_all`
+- Implementation: Prisma `$queryRaw` with `ORDER BY RANDOM() LIMIT $count` on `wu_corpus_all`
 
 ```
 GET /api/public/hot-terms?count=6
 → { "terms": ["落花流水", "唔听", "行", "姐姐", "歡聚一堂", "帆船"] }
 ```
 
-> **Performance note**: `ORDER BY RANDOM()` does a full table scan on large tables. If `cantonese_corpus_all` grows beyond ~100k rows and latency becomes a concern, consider switching to `TABLESAMPLE SYSTEM(1)` + LIMIT or a random-offset approach.
+> **Performance note**: `ORDER BY RANDOM()` does a full table scan on large tables. If `wu_corpus_all` grows beyond ~100k rows and latency becomes a concern, consider switching to `TABLESAMPLE SYSTEM(1)` + LIMIT or a random-offset approach.
 
 ### Frontend: TanStack Query Hook
 

@@ -4,7 +4,7 @@
 
 **Goal:** Replace the hardcoded `HOT_TERMS` on the homepage with random corpus terms fetched via a new API route, and add a "试试手气" button to manually refresh them.
 
-**Architecture:** New `GET /api/public/hot-terms` route uses Prisma `$queryRaw` to select random rows from `cantonese_corpus_all`. A `useHotTerms()` hook (TanStack Query, 1-day cache) fetches the data. The homepage calls `refetch()` when the user clicks "试试手气".
+**Architecture:** New `GET /api/public/hot-terms` route uses Prisma `$queryRaw` to select random rows from `wu_corpus_all`. A `useHotTerms()` hook (TanStack Query, 1-day cache) fetches the data. The homepage calls `refetch()` when the user clicks "试试手气".
 
 **Tech Stack:** Next.js 15 App Router, Prisma (PostgreSQL/Supabase), TanStack Query (`useQuery`), Tailwind CSS, lucide-react
 
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
     const count = Math.min(parseInt(searchParams.get("count") ?? "6", 10), 20);
 
     const rows = await prisma.$queryRaw<Array<{ data: string }>>(
-      Prisma.sql`SELECT data FROM cantonese_corpus_all ORDER BY RANDOM() LIMIT ${count}`
+      Prisma.sql`SELECT data FROM wu_corpus_all ORDER BY RANDOM() LIMIT ${count}`
     );
 
     return NextResponse.json({ terms: rows.map((r) => r.data) });

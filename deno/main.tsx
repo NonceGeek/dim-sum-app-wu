@@ -6,7 +6,7 @@ the api for ai dimsum devs.
 // This enables autocomplete, go to definition, etc.
 import { Application, Router } from "oak";
 import { oakCors } from "cors";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 import { tify, sify } from "@aqzhyi/chinese-conv";
 import { CSS, render } from "@deno/gfm";
 import { aliOSSRouter } from "./ali-oss.tsx";
@@ -197,7 +197,7 @@ async function insertCorpusItem(
   );
 
   const result = await supabase
-    .from("cantonese_corpus_all")
+    .from("wu_corpus_all")
     .insert({ data, note, category, tags });
 
   return result;
@@ -214,7 +214,7 @@ async function updateCorpusItem(
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
   );
   const result = await supabase
-    .from("cantonese_corpus_all")
+    .from("wu_corpus_all")
     .update({ note, category, tags })
     .eq("unique_id", unique_id);
 
@@ -242,7 +242,7 @@ async function textSearchV2Handler(context: any) {
   );
   console.log("supabase_url", supabase_url);
   try {
-    // const searchableTables = ["cantonese_corpus_all"];
+    // const searchableTables = ["wu_corpus_all"];
 
     // Check if the table is allowed to be searched
     // if (!tableName || !searchableTables.includes(tableName)) {
@@ -255,10 +255,10 @@ async function textSearchV2Handler(context: any) {
     // Search for both traditional and simplified versions
     const [traditionalResults, simplifiedResults] = await Promise.all([
       supabase
-        .rpc("search_cantonese_corpus", { search_term: traditionalKey })
+        .rpc("search_wu_corpus", { search_term: traditionalKey })
         .order("id", { ascending: false }),
       supabase
-        .rpc("search_cantonese_corpus", { search_term: simplifiedKey })
+        .rpc("search_wu_corpus", { search_term: simplifiedKey })
         .order("id", { ascending: false }),
     ]);
 
@@ -276,8 +276,7 @@ async function textSearchV2Handler(context: any) {
       mergedData = mergedData.slice(0, limit);
     }
 
-    // TODO: handle mergedData, if the tableName == "cantonese_corpus_all", just return the mergedData, else filter the mergedData by tableName with column "category" == tableName
-    if (tableName !== "cantonese_corpus_all") {
+    if (tableName !== "wu_corpus_all") {
       mergedData = mergedData.filter(
         (item: any) => tableName.includes(item.category)
       );
@@ -423,7 +422,7 @@ router
     try {
       // Build the query with pagination
       let query = supabase
-        .from("cantonese_corpus_all")
+        .from("wu_corpus_all")
         .select("*")
         .eq("category", corpus_name)
         .order("id", { ascending: true })
@@ -498,7 +497,7 @@ router
 
     try {
       let query = supabase
-        .from("cantonese_corpus_all")
+        .from("wu_corpus_all")
         .select("*", { count: "exact", head: true })
         .eq("category", corpus_name);
 
@@ -601,7 +600,7 @@ router
         console.log("unique_id", unique_id);
 
         const { data: fetchedCorpusItem, error: corpusError } = await supabase
-          .from("cantonese_corpus_all")
+          .from("wu_corpus_all")
           .select("*")
           .eq("unique_id", unique_id)
           .single();
@@ -729,7 +728,7 @@ router
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    let query = supabase.from("cantonese_corpus_all").select("*");
+    let query = supabase.from("wu_corpus_all").select("*");
 
     if (unique_id) {
       query = query.eq("unique_id", unique_id);
@@ -760,7 +759,7 @@ router
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
-    let query = supabase.from("cantonese_corpus_all").select("*");
+    let query = supabase.from("wu_corpus_all").select("*");
 
     if (unique_id) {
       query = query.eq("unique_id", unique_id);
@@ -912,7 +911,7 @@ HINT: DO NOT DELETE THE ANNOTATION BELOW.
 TODO: 
 1/ get user_id and status by api key in table api_key
 2/ if status != "APPROVED", return error
-3/ if status == "APPROVED", get the item from table cantonese_corpus_all by uuid
+3/ if status == "APPROVED", get the item from table wu_corpus_all by uuid
 
 4/ insert an item into cantonese_corpus_update_history:
 create table public.cantonese_corpus_update_history (
@@ -1031,9 +1030,9 @@ Curl example:
     );
 
     try {
-      // Get the item from table cantonese_corpus_all by uuid
+      // Get the item from table wu_corpus_all by uuid
       const { data: corpusItem, error: corpusError } = await supabase
-        .from("cantonese_corpus_all")
+        .from("wu_corpus_all")
         .select("*")
         .eq("unique_id", uuid)
         .single();
@@ -1192,9 +1191,9 @@ curl -X POST http://localhost:8000/dev/get_update_history \
 
       // Handle based on operation_type
       if (updateHistory.operation_type === "CREATE") {
-        // Insert new item into cantonese_corpus_all
+        // Insert new item into wu_corpus_all
         const { data: insertData, error: insertError } = await supabase
-          .from("cantonese_corpus_all")
+          .from("wu_corpus_all")
           .insert({
             data: updateHistory.data,
             note: updateHistory.note,
@@ -1232,7 +1231,7 @@ curl -X POST http://localhost:8000/dev/get_update_history \
         };
 
       } else if (updateHistory.operation_type === "UPDATE") {
-        // Update existing item in cantonese_corpus_all
+        // Update existing item in wu_corpus_all
         const updateFields: Record<string, unknown> = {
             note: updateHistory.note,
             structured_note: updateHistory.structured_note ?? null,
@@ -1242,7 +1241,7 @@ curl -X POST http://localhost:8000/dev/get_update_history \
             updateFields.data = updateHistory.data;
         }
         const { data: updateData, error: updateError } = await supabase
-          .from("cantonese_corpus_all")
+          .from("wu_corpus_all")
           .update(updateFields)
           .eq("unique_id", updateHistory.unique_id)
           .select()
@@ -1520,5 +1519,9 @@ app.use(oakCors()); // Enable CORS for All Routes
 app.use(router.routes());
 app.use(aliOSSRouter.routes());
 
-console.info("CORS-enabled web server listening on port 8000");
-await app.listen({ port: 8000 });
+const port = Number(Deno.env.get("PORT")) || 8000;
+console.info(`CORS-enabled web server listening on port ${port}`);
+
+// Oak v12's app.listen() uses legacy Deno.serveHttp, which Deno Deploy
+// does not support. Deno.serve + app.handle works locally and on Deploy.
+Deno.serve({ port }, (request) => app.handle(request));

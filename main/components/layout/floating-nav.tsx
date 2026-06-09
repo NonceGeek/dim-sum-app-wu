@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 import { Menu, Settings, LogOut, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -22,25 +21,14 @@ import { useAuthStore } from "@/lib/store/useAuthStore";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { LoginDialog } from "@/components/dialogs/login-dialog";
-import { RoleSelectDialog, UserRole } from "@/components/dialogs/role-select-dialog";
 import { getAccountSubmenuItems, workplaceSubmenuItems } from "./sidebar/menu-config";
 import { Role } from "@prisma/client";
-
-const navLinks = [
-  { labelKey: "library", href: "/library" },
-  { labelKey: "appStore", href: "/appStore" },
-  { labelKey: "docs", href: "/docs" },
-];
 
 export function FloatingNav() {
   const router = useRouter();
   const { data: session } = useSession();
   const { user, isAuthenticated, clearUser } = useAuthStore();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [showRoleSelect, setShowRoleSelect] = useState(false);
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const [selectedRole, setSelectedRole] = useState<UserRole | null>(null);
   const t = useTranslations('Nav');
   const tCommon = useTranslations('Common');
 
@@ -52,32 +40,14 @@ export function FloatingNav() {
     router.push("/");
   };
 
-  const handleRoleSelect = (role: UserRole) => {
-    setSelectedRole(role);
-    setShowLoginDialog(true);
-  };
-
   return (
     <>
       {/* Desktop nav — right-aligned */}
       <nav className="hidden md:flex fixed top-4 right-6 z-50 items-center gap-4">
-        {/* Desktop nav links */}
-        <div className="flex items-center gap-4">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              {t(link.labelKey)}
-            </Link>
-          ))}
-        </div>
-
         <LocaleSwitcher />
         <ThemeToggle />
 
-        {/* User menu / Sign In */}
+        {/* User menu */}
         {isAuthenticated ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -122,15 +92,7 @@ export function FloatingNav() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => setShowRoleSelect(true)}
-          >
-            {tCommon('signIn')}
-          </Button>
-        )}
+        ) : null}
       </nav>
 
       {/* Mobile nav — hamburger left, user right */}
@@ -204,34 +166,8 @@ export function FloatingNav() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : (
-          <Button
-            variant="default"
-            size="sm"
-            onClick={() => setShowRoleSelect(true)}
-          >
-            {tCommon('signIn')}
-          </Button>
-        )}
+        ) : null}
       </nav>
-
-      {/* Auth dialogs */}
-      <RoleSelectDialog
-        isOpen={showRoleSelect}
-        onClose={() => setShowRoleSelect(false)}
-        onConfirm={handleRoleSelect}
-      />
-      {selectedRole && (
-        <LoginDialog
-          isOpen={showLoginDialog}
-          onClose={() => {
-            setShowLoginDialog(false);
-            setSelectedRole(null);
-          }}
-          callbackUrl={`/?role=${selectedRole}`}
-          role={selectedRole}
-        />
-      )}
     </>
   );
 }

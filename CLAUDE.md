@@ -49,7 +49,7 @@ This is a Next.js 15 application for a Cantonese language learning platform with
 ### Database Schema
 
 - **Users**: Core user information with role-based permissions
-- **Corpus Data**: Cantonese language corpus with annotations (`cantonese_corpus_all`)
+- **Corpus Data**: Cantonese language corpus with annotations (`wu_corpus_all`)
 - **Data Annotation**: Update history tracking for corpus modifications
 - **Categories & Apps**: Content organization and application management
 - **API Keys**: User API access management

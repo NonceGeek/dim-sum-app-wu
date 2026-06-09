@@ -1,8 +1,6 @@
 # AI Dimsum API Documentation
 
-Base URL: `https://backend.aidimsum.com`
-
-Beta Base URL: `https://beta.backend.aidimsum.com`
+Base URL: `https://wu.api.aidimsum.com/`
 
 ## Table of Contents
 - [Public APIs](#public-apis)
@@ -32,7 +30,7 @@ Returns a simple health check message.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/"
+curl -X GET "https://wu.api.aidimsum.com/"
 ```
 
 ---
@@ -47,7 +45,7 @@ Returns the raw markdown text of the API documentation.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/docs"
+curl -X GET "https://wu.api.aidimsum.com/docs"
 ```
 
 ---
@@ -62,7 +60,7 @@ Returns a fully formatted HTML page with the API documentation.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/docs/html"
+curl -X GET "https://wu.api.aidimsum.com/docs/html"
 ```
 
 ---
@@ -85,7 +83,7 @@ Retrieves all items from the main corpus data table.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/main_data"
+curl -X GET "https://wu.api.aidimsum.com/main_data"
 ```
 
 ---
@@ -108,7 +106,7 @@ Retrieves all available corpus applications.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/corpus_apps"
+curl -X GET "https://wu.api.aidimsum.com/corpus_apps"
 ```
 
 ---
@@ -131,7 +129,7 @@ Retrieves all available corpus categories.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/corpus_categories"
+curl -X GET "https://wu.api.aidimsum.com/corpus_categories"
 ```
 
 ---
@@ -157,7 +155,7 @@ Retrieves a specific corpus category by name. Returns a single object instead of
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/corpus_category?name=zyzd"
+curl -X GET "https://wu.api.aidimsum.com/v2/corpus_category?name=zyzd"
 ```
 
 ---
@@ -192,14 +190,14 @@ Performs text search with support for both traditional and simplified Chinese ch
 
 **Option 1: Using double quotes with URL encoding:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/text_search?keyword=%E7%82%BA&table_name=cantonese_corpus_all&limit=10"
+curl -X GET "https://wu.api.aidimsum.com/v2/text_search?keyword=%E7%82%BA&table_name=wu_corpus_all&limit=10"
 ```
 
 **Option 2: Using --data-urlencode with -G flag (best for complex queries):**
 ```bash
-curl -G "https://backend.aidimsum.com/v2/text_search" \
+curl -G "https://wu.api.aidimsum.com/v2/text_search" \
   --data-urlencode "keyword=為" \
-  --data-urlencode "table_name=cantonese_corpus_all" \
+  --data-urlencode "table_name=wu_corpus_all" \
   --data-urlencode "limit=10"
 ```
 
@@ -238,19 +236,19 @@ Retrieves a specific corpus item by unique_id or data. Returns a single object i
 
 **Search by unique_id:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/corpus_item?unique_id=your-uuid-here"
+curl -X GET "https://wu.api.aidimsum.com/v2/corpus_item?unique_id=your-uuid-here"
 ```
 
 **Search by data (Chinese characters):**
 
 **Option 1: Using double quotes with URL encoding:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/corpus_item?data=%E7%82%BA"
+curl -X GET "https://wu.api.aidimsum.com/v2/corpus_item?data=%E7%82%BA"
 ```
 
 **Option 2: Using --data-urlencode with -G flag (best for complex queries):**
 ```bash
-curl -G "https://backend.aidimsum.com/v2/corpus_item" \
+curl -G "https://wu.api.aidimsum.com/v2/corpus_item" \
   --data-urlencode "data=為"
 ```
 
@@ -282,7 +280,7 @@ Retrieves a random corpus item from a specified corpus.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/random_item?corpus_name=zyzdv2"
+curl -X GET "https://wu.api.aidimsum.com/random_item?corpus_name=zyzdv2"
 ```
 
 ### 11. Get All Corpus Items
@@ -473,12 +471,12 @@ Retrieves all corpus items from a specified corpus.
 
 **Curl Example:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/all_items?corpus_name=yyjq&cursor=0&limit=2"
+curl -X GET "https://wu.api.aidimsum.com/all_items?corpus_name=yyjq&cursor=0&limit=2"
 ```
 
 **Curl Example (Filter):**
 ```bash
-curl -X GET "https://backend.aidimsum.com/all_items?corpus_name=yyjq&lifecycle_stage=normalized&lifecycle_stage=draft"
+curl -X GET "https://wu.api.aidimsum.com/all_items?corpus_name=yyjq&lifecycle_stage=normalized&lifecycle_stage=draft"
 ```
 
 ### 12. Get Corpus Count (V2)
@@ -509,11 +507,11 @@ Response includes `Cache-Control: public, max-age=300, stale-while-revalidate=60
 
 **Curl Examples:**
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/corpus_count?corpus_name=yyjq"
+curl -X GET "https://wu.api.aidimsum.com/v2/corpus_count?corpus_name=yyjq"
 ```
 
 ```bash
-curl -X GET "https://backend.aidimsum.com/v2/corpus_count?corpus_name=yyjq&lifecycle_stage=normalized,cleaned"
+curl -X GET "https://wu.api.aidimsum.com/v2/corpus_count?corpus_name=yyjq&lifecycle_stage=normalized,cleaned"
 ```
 
 ---
@@ -551,7 +549,7 @@ Submits a request to create a new corpus item. Requires an approved API key. The
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/insert_corpus_item" \
+curl -X POST "https://wu.api.aidimsum.com/dev/insert_corpus_item" \
   -H "Content-Type: application/json" \
   -d '{
     "data": "example corpus text data",
@@ -599,7 +597,7 @@ Submits a request to update an existing corpus item. Requires an approved API ke
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/update_corpus_item" \
+curl -X POST "https://wu.api.aidimsum.com/dev/update_corpus_item" \
   -H "Content-Type: application/json" \
   -d '{
     "uuid": "example-uuid-here",
@@ -646,7 +644,7 @@ Retrieves the update history for a specific corpus item by unique_id. Requires a
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/get_update_history" \
+curl -X POST "https://wu.api.aidimsum.com/dev/get_update_history" \
   -H "Content-Type: application/json" \
   -d '{
     "unique_id": "example-unique-id-here",
@@ -708,7 +706,7 @@ Approves a pending corpus item update or creation. Requires an admin-level API k
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/approve_corpus_item" \
+curl -X POST "https://wu.api.aidimsum.com/dev/approve_corpus_item" \
   -H "Content-Type: application/json" \
   -d '{
     "unique_id": "example-unique-id-here",
@@ -745,7 +743,7 @@ Retrieves the status and details of your API key.
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/get_api_key_status" \
+curl -X POST "https://wu.api.aidimsum.com/dev/get_api_key_status" \
   -H "Content-Type: application/json" \
   -d '{
     "api_key": "your-api-key-here"
@@ -792,7 +790,7 @@ Retrieves detailed information about taggers (users who work on) a specific corp
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/dev/get_taggers_by_corpus_name" \
+curl -X POST "https://wu.api.aidimsum.com/dev/get_taggers_by_corpus_name" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "corpus-name-here",
@@ -844,7 +842,7 @@ Directly inserts a new corpus item. Requires admin password.
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/admin/insert_corpus_item" \
+curl -X POST "https://wu.api.aidimsum.com/admin/insert_corpus_item" \
   -H "Content-Type: application/json" \
   -d '{
     "data": "新",
@@ -885,7 +883,7 @@ Status 204 (No Content) indicates successful update.
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/admin/update_corpus_item" \
+curl -X POST "https://wu.api.aidimsum.com/admin/update_corpus_item" \
   -H "Content-Type: application/json" \
   -d '{
     "unique_id": "example_unique_id",
@@ -945,7 +943,7 @@ Retrieves user information by user ID or email. Includes associated account info
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/admin/get_user" \
+curl -X POST "https://wu.api.aidimsum.com/admin/get_user" \
   -H "Content-Type: application/json" \
   -d '{
     "id": "example_id",
@@ -992,7 +990,7 @@ Generates a presigned upload policy for direct client-side upload to Aliyun OSS.
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/admin/oss/upload-policy" \
+curl -X POST "https://wu.api.aidimsum.com/admin/oss/upload-policy" \
   -H "Content-Type: application/json" \
   -d '{
     "password": "your-admin-password",
@@ -1034,7 +1032,7 @@ Directly uploads a file to Aliyun OSS through the server. Requires admin passwor
 
 **Curl Example:**
 ```bash
-curl -X POST "https://backend.aidimsum.com/admin/oss/upload" \
+curl -X POST "https://wu.api.aidimsum.com/admin/oss/upload" \
   -F "password=your-admin-password" \
   -F "bucket=dimsum-audio" \
   -F "dir=xiaozhupeiqi/xcpq/" \

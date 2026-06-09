@@ -121,13 +121,13 @@ model cantonese_categories {
   status               CategoryStatus            @default(RAW)
   is_public            Boolean                   @default(true)
   recommend_words      Json                      @default("[]")
-  cantonese_corpus_all cantonese_corpus_all[]
+  wu_corpus_all wu_corpus_all[]
   userPermissions      user_corpus_permissions[]
 
   @@id([id, name])
 }
 
-model cantonese_corpus_all {
+model wu_corpus_all {
   id                   BigInt                     @unique @default(autoincrement())
   data                 String
   note                 Json?                      @default("{}")
@@ -147,7 +147,7 @@ model cantonese_corpus_all {
   userInteractions     user_corpus_interactions[]
 
   @@id([id, data])
-  @@index([data], map: "cantonese_corpus_all_data_pgroonga_idx")
+  @@index([data], map: "wu_corpus_all_data_pgroonga_idx")
 }
 
 /// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
@@ -235,7 +235,7 @@ model user_corpus_interactions {
   created_at       DateTime             @default(now()) @db.Timestamptz(6)
   updated_at       DateTime             @default(now()) @db.Timestamptz(6)
   is_viewed        Boolean              @default(false)
-  corpus           cantonese_corpus_all @relation(fields: [corpus_unique_id], references: [unique_id], onDelete: Cascade)
+  corpus           wu_corpus_all @relation(fields: [corpus_unique_id], references: [unique_id], onDelete: Cascade)
   user             User                 @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
   @@unique([user_id, corpus_unique_id])
@@ -250,7 +250,7 @@ model corpus_zyzdv2 {
   unique_id            String?               @db.Uuid
   created_at           DateTime              @default(now()) @db.Timestamptz(6)
   updated_at           DateTime?             @default(now()) @db.Timestamp(6)
-  cantonese_corpus_all cantonese_corpus_all? @relation(fields: [unique_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
+  wu_corpus_all wu_corpus_all? @relation(fields: [unique_id], references: [unique_id], onDelete: NoAction, onUpdate: NoAction)
 }
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
@@ -821,7 +821,7 @@ model app_lib_shadowing_game {
   user_data             Json      @default("[]")
   created_at            DateTime  @default(now()) @db.Timestamptz(6)
   updated_at            DateTime? @default(now()) @db.Timestamptz(6)
-  data_table            String    @default("cantonese_corpus_all")
+  data_table            String    @default("wu_corpus_all")
 }
 
 enum Role {

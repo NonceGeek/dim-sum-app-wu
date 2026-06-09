@@ -5,7 +5,7 @@ the api for agent-market.
 // https://deno.land/manual/getting_started/setup_your_environment
 // This enables autocomplete, go to definition, etc.
 import { Router } from "oak";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "@supabase/supabase-js";
 import { verifyAdminPassword } from "./main.tsx";
 
 console.log("Hello from Ali OSS API!");

@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
         status: true,
         _count: {
           select: {
-            cantonese_corpus_all: true,
+            wu_corpus_all: true,
             userPermissions: true,
           },
         },
@@ -56,7 +56,7 @@ export async function GET(req: NextRequest) {
         is_public: cat.is_public,
         created_at: cat.created_at,
         status: cat.status,
-        corpusCount: cat._count.cantonese_corpus_all,
+        corpusCount: cat._count.wu_corpus_all,
         permissionsCount: cat._count.userPermissions,
       })),
     });

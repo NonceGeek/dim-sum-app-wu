@@ -26,6 +26,7 @@ import SearchResultItem from "../_components/search-result-item";
 import CategoryTabs from "../_components/category-tabs";
 import { SearchHeader } from "@/components/layout/search-header";
 import { MinimalFooter } from "../_components/minimal-footer";
+import { SUGGESTED_KEYWORDS } from "@/lib/constants/suggested-keywords";
 
 // Type guard for dictionary note
 function isDictionaryNote(note: SearchResult["note"]): note is DictionaryNote {
@@ -198,6 +199,38 @@ export default function SearchPage() {
     return pages;
   };
 
+  const suggestedKeywords = useMemo(
+    () =>
+      SUGGESTED_KEYWORDS.filter((term) => term !== searchPrompt.trim()),
+    [searchPrompt],
+  );
+
+  const suggestedKeywordsUi =
+    suggestedKeywords.length > 0 ? (
+      <div>
+        <p className="text-sm text-muted-foreground mb-3">
+          {t("tryOtherSearches")}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {suggestedKeywords.map((term) => (
+            <button
+              key={term}
+              type="button"
+              onClick={() => {
+                if (isPending) return;
+                setResults(null);
+                handleExampleSearch(term);
+              }}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm text-foreground hover:bg-accent transition-colors"
+            >
+              <Search className="h-3.5 w-3.5 text-muted-foreground" />
+              {term}
+            </button>
+          ))}
+        </div>
+      </div>
+    ) : null;
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* ── Top spacer that disappears on scroll ─────────────────────── */}
@@ -322,7 +355,7 @@ export default function SearchPage() {
                 </AnimatePresence>
 
                 {/* ── Hot searches ──────────────────────────────────────────── */}
-                <div className="mt-10">
+                {/* <div className="mt-10">
                   <p className="text-sm text-muted-foreground mb-3">
                     {th("trending")}
                   </p>
@@ -351,7 +384,7 @@ export default function SearchPage() {
                             </button>
                           ))}
                   </div>
-                </div>
+                </div> */}
 
                 {/* ── Pagination ────────────────────────────────────────────── */}
                 {totalPages > 1 && (
@@ -453,7 +486,7 @@ export default function SearchPage() {
               </AnimatePresence>
 
               {/* ── Hot searches ──────────────────────────────────────────── */}
-              <div className="mt-10">
+              {/* <div className="mt-10">
                 <p className="text-sm text-muted-foreground mb-3">
                   {th("trending")}
                 </p>
@@ -479,7 +512,7 @@ export default function SearchPage() {
                           </button>
                         ))}
                 </div>
-              </div>
+              </div> */}
 
               {/* ── Pagination ────────────────────────────────────────────── */}
               {totalPages > 1 && (
@@ -566,34 +599,7 @@ export default function SearchPage() {
                   <li>• {t("noResultsTip1")}</li>
                   <li>• {t("noResultsTip2")}</li>
                 </ul>
-                <div>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    {th("trending")}
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {[
-                      { title: t("exampleLyrics"), prompt: "落花流水" },
-                      { title: t("exampleWords"), prompt: "姐姐" },
-                      { title: t("exampleCharacter"), prompt: "行" },
-                      { title: t("exampleVideo"), prompt: "歡聚一堂" },
-                    ]
-                      .filter((e) => e.prompt !== searchPrompt)
-                      .map((example) => (
-                        <button
-                          key={example.prompt}
-                          onClick={() => {
-                            if (isPending) return;
-                            setResults(null);
-                            handleExampleSearch(example.prompt);
-                          }}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm text-foreground hover:bg-accent transition-colors"
-                        >
-                          <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                          {example.title}「{example.prompt}」
-                        </button>
-                      ))}
-                  </div>
-                </div>
+                {suggestedKeywordsUi}
               </div>
             </div>
 
@@ -614,33 +620,7 @@ export default function SearchPage() {
                 <li>• {t("noResultsTip1")}</li>
                 <li>• {t("noResultsTip2")}</li>
               </ul>
-              <div>
-                <p className="text-sm text-muted-foreground mb-3">
-                  {th("trending")}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {hotTermsLoading
-                    ? [20, 24, 16, 28, 20, 24].map((w, i) => (
-                        <Skeleton key={i} className={`h-9 w-${w} rounded-lg`} />
-                      ))
-                    : (hotTerms ?? [])
-                        .filter((term) => term !== searchPrompt)
-                        .map((term) => (
-                          <button
-                            key={term}
-                            onClick={() => {
-                              if (isPending) return;
-                              setResults(null);
-                              handleExampleSearch(term);
-                            }}
-                            className="flex items-center gap-1.5 px-4 py-2 rounded-lg border border-border text-sm text-foreground hover:bg-accent transition-colors"
-                          >
-                            <Search className="h-3.5 w-3.5 text-muted-foreground" />
-                            {term}
-                          </button>
-                        ))}
-                </div>
-              </div>
+              {suggestedKeywordsUi}
             </div>
           </div>
         )}

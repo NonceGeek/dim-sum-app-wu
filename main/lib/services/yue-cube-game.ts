@@ -395,7 +395,7 @@ export async function getQuestionScenes(mode: YueCubeGameMode) {
   }
 
   if (mode === "sound") {
-    const total = await prisma.cantonese_corpus_all.count({
+    const total = await prisma.wu_corpus_all.count({
       where: { category: SOUND_CORPUS_CATEGORY },
     });
 
@@ -447,7 +447,7 @@ export async function getContextQuestions(scene: string | null, limit: number) {
 export async function getSoundQuestions(limit: number) {
   const rows = await prisma.$queryRaw<RawSoundQuestion[]>`
     SELECT id, unique_id::text AS unique_id, data, note, structured_note, category
-      FROM cantonese_corpus_all
+      FROM wu_corpus_all
      WHERE category = ${SOUND_CORPUS_CATEGORY}
      ORDER BY random()
      LIMIT ${limit}
@@ -488,13 +488,13 @@ export async function findSoundQuestion(questionId: string) {
   const rows = id
     ? await prisma.$queryRaw<RawSoundQuestion[]>`
         SELECT id, unique_id::text AS unique_id, data, note, structured_note, category
-          FROM cantonese_corpus_all
+          FROM wu_corpus_all
          WHERE id = ${id} AND category = ${SOUND_CORPUS_CATEGORY}
          LIMIT 1
       `
     : await prisma.$queryRaw<RawSoundQuestion[]>`
         SELECT id, unique_id::text AS unique_id, data, note, structured_note, category
-          FROM cantonese_corpus_all
+          FROM wu_corpus_all
          WHERE unique_id = ${uuid}::uuid AND category = ${SOUND_CORPUS_CATEGORY}
          LIMIT 1
       `;

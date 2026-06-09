@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
       const userId = session?.user?.id;
 
       // 查询语料信息和统计数据
-      const corpus = await prisma.cantonese_corpus_all.findUnique({
+      const corpus = await prisma.wu_corpus_all.findUnique({
         where: { unique_id },
         select: {
           unique_id: true,

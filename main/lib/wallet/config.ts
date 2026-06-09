@@ -11,8 +11,8 @@ if (!projectId) {
 
 export const metadata = {
   name: "DimSum AI Labs",
-  description: "Cantonese AI Data & App Hub",
-  url: "https://search.aidimsum.com/",
+  description: "Wu AI Data & App Hub",
+  url: "https://wu.search.aidimsum.com/",
   icons: ["/logo.png"],
 };
 

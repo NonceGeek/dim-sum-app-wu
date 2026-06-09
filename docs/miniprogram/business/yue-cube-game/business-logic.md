@@ -63,7 +63,7 @@
 
 识字辨音不单独生成题库，直接读取平台语料库。
 
-数据库表：`cantonese_corpus_all`
+数据库表：`wu_corpus_all`
 
 固定筛选条件：
 

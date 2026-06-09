@@ -1,6 +1,5 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
 import { useRouter, usePathname } from "@/i18n/navigation";
 import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -19,14 +18,7 @@ const localeLabels: Record<string, string> = {
   "zh-CN": "简体中文",
 };
 
-const navLinks = [
-  { labelKey: "library", href: "/library" },
-  { labelKey: "appStore", href: "/appStore" },
-  { labelKey: "docs", href: "/docs" },
-] as const;
-
 export function HamburgerDropdownContent() {
-  const t = useTranslations("Nav");
   const tCommon = useTranslations("Common");
   const locale = useLocale();
   const router = useRouter();
@@ -41,16 +33,6 @@ export function HamburgerDropdownContent() {
 
   return (
     <>
-      {navLinks.map((link) => (
-        <DropdownMenuItem key={link.href} asChild>
-          <Link href={link.href}>
-            {t(link.labelKey)}
-          </Link>
-        </DropdownMenuItem>
-      ))}
-
-      <DropdownMenuSeparator />
-
       <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
         {tCommon("language")}
       </DropdownMenuLabel>

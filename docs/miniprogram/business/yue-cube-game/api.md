@@ -24,7 +24,7 @@
 >
 > **数据来源**:
 > - 语境填空: 离线导入表 `game_cloze_questions`
-> - 识字辨音: 语料库 `cantonese_corpus_all`，固定筛选 `category = yywj2`
+> - 识字辨音: 语料库 `wu_corpus_all`，固定筛选 `category = yywj2`
 > - 传图识音: 调用 AI 服务完成图片审核和图音联合评分
 
 ### 1.1 获取当日游戏进度
@@ -276,7 +276,7 @@ const response = await wx.request({
 
 ### 1.5 获取识字辨音题目
 
-批量获取识字辨音题目。题目来自 `cantonese_corpus_all` 表，固定筛选 `category = yywj2`。
+批量获取识字辨音题目。题目来自 `wu_corpus_all` 表，固定筛选 `category = yywj2`。
 
 #### 接口信息
 

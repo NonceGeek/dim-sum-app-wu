@@ -31,8 +31,8 @@ export async function GET(req: NextRequest) {
 
       // 并行查询总数和语料库列表
       const [total, corpusEntries] = await Promise.all([
-        prisma.cantonese_corpus_all.count({ where }),
-        prisma.cantonese_corpus_all.findMany({
+        prisma.wu_corpus_all.count({ where }),
+        prisma.wu_corpus_all.findMany({
           where,
           skip,
           take: limit,
@@ -110,7 +110,7 @@ export async function DELETE(req: NextRequest) {
         );
       }
 
-      await prisma.cantonese_corpus_all.delete({
+      await prisma.wu_corpus_all.delete({
         where: { unique_id: uniqueId },
       });
 

@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
         prisma.user.count(),
 
         // 总语料数据条目数
-        prisma.cantonese_corpus_all.count(),
+        prisma.wu_corpus_all.count(),
 
         // 活跃用户数（过去30天有互动的用户）
         prisma.user_corpus_interactions.findMany({

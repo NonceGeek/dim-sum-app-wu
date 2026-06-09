@@ -1,8 +1,8 @@
 /**
- * Script to fix the note field format in the cantonese_corpus_all table
+ * Script to fix the note field format in the wu_corpus_all table
  * 
  * Purpose:
- * This script updates records in the cantonese_corpus_all table where the note field
+ * This script updates records in the wu_corpus_all table where the note field
  * is stored as a single-element array. It extracts the first element from these arrays
  * and updates the note field to contain just that element.
  * 

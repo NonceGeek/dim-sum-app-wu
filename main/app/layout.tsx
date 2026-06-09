@@ -6,8 +6,8 @@ import { Analytics } from '@vercel/analytics/next';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'Cantonese AI Data & App Hub | DimSum AI Labs',
-  description: 'The Best & The most AI-friendly Data Hub for Cantonese',
+  title: 'Wu AI Data & App Hub | DimSum AI Labs',
+  description: 'The Best & The most AI-friendly Data Hub.',
 };
 
 type Props = {
